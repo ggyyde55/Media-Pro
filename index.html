@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>مركز الوكلاء</title>
+
+<style>
+    body { font-family: sans-serif; background:#ffffff; text-align:center; padding:25px; }
+    h3 { margin-bottom:10px; color:#000; }
+    p { color:#444; }
+    button { width:80%; padding:12px; margin:8px 0; font-size:18px; border:none; border-radius:7px; cursor:pointer; }
+    #randomBtn { background:#007bff; color:white; }
+    #searchBtn { background:#28a745; color:white; }
+    #adminBtn { background:#ff4747; color:white; }
+    input { width:80%; padding:10px; margin-top:8px; border:1px solid #aaa; border-radius:6px; }
+    #addPanel { display:none; margin-top:20px; }
+</style>
+
+<script src="agents.js"></script>
+</head>
+<body>
+
+<h3>هذا هو الموقع الرسمي للتواصل مع الوكلاء لشحن حسابات بوت ميديا برو</h3>
+<p>نبيع خدمات السوشيال ميديا بأفضل الأسعار 🔥</p>
+
+<button id="randomBtn">اختيار وكيل عشوائي</button>
+<button id="searchBtn">بحث عن وكيل</button>
+<button id="adminBtn">إدارة (إضافة وكيل)</button>
+
+<div id="result" style="margin-top:20px; font-size:20px;"></div>
+
+<div id="addPanel">
+    <h3>إضافة وكيل جديد</h3>
+    <input id="agentName" placeholder="اسم الوكيل">
+    <input id="agentLink" placeholder="رابط الوكيل (تليجرام / واتساب)">
+    <button onclick="addAgent()">اضافة</button>
+</div>
+
+<script>
+
+// تحميل الوكلاء من التخزين
+let agents = JSON.parse(localStorage.getItem("agents")) || [];
+
+// مؤشر الاختيار بالتتابع
+let current = -1;
+
+// زر اختيار وكيل
+document.getElementById("randomBtn").onclick = function(){
+    if(agents.length === 0){ alert("لا يوجد وكلاء مضافين بعد"); return; }
+    current = (current + 1) % agents.length;
+    let a = agents[current];
+    document.getElementById("result").innerHTML = `
+        <b>${a.name}</b><br>
+        <a href="${a.link}" target="_blank">${a.link}</a>
+    `;
+};
+
+// زر البحث
+document.getElementById("searchBtn").onclick = function(){
+    let name = prompt("اكتب اسم الوكيل:");
+    let f = agents.find(a => a.name === name);
+    alert(f ? "✅ الوكيل متاح" : "❌ الوكيل غير موجود");
+};
+
+// زر الإدارة
+document.getElementById("adminBtn").onclick = function(){
+   let pass = prompt("ادخل كلمة السر:");
+   if(pass === "123456789gh"){
+       document.getElementById("addPanel").style.display = "block";
+   } else {
+       alert("❌ كلمة السر غير صحيحة");
+   }
+};
+
+// زر إضافة وكيل
+function addAgent(){
+    let name = document.getElementById("agentName").value;
+    let link = document.getElementById("agentLink").value;
+
+    if(!name || !link) return alert("⚠️ اكتب اسم ورابط الوكيل");
+
+    agents.push({name, link});
+    localStorage.setItem("agents", JSON.stringify(agents));
+
+    alert("✅ تم إضافة الوكيل بنجاح");
+
+    document.getElementById("agentName").value = "";
+    document.getElementById("agentLink").value = "";
+    document.getElementById("addPanel").style.display = "none";
+}
+
+</script>
+</body>
+</html>
